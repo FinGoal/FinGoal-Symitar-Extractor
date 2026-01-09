@@ -1,0 +1,31 @@
+## Use this file to determine types for the FINGOAL.EXTRACT PowerOn.
+## Doing so is technically optional, FINGOAL.EXTRACT will try to categorize automatically.
+## 
+## Pound/hashtag marks at the start of lines are comments and are not processed.
+## Uncomment the lines starting with one pound to apply static categories.
+
+## 2 if types go to 99. 4 if types go to 9999. Uses 9999 by default, or if not 2 or 4.
+typeLength: 2
+
+## Type ranges after this point
+## Overlaps in type ranges take the latest point found.
+
+## If checking and savings are not defined, uses SHARE:SHARECODE to determine. 
+## If not defined, all Draft-code accounts are categorized as "checking"
+# checking: ALL
+# savings: ALL
+
+## If creditCard and loan are not defined, uses the LOAN:LOANCODE to determine. 
+## If not defined, loan code "Credit Card" are categorized as "creditCard"
+# creditCard: ALL
+# loan: ALL
+
+## Investments are special in that they can ONLY be set here and will never be categorized automatically.
+# investments: NONE
+
+## Business type ranges overlapping with prior types will be preferred based on ACCOUNT:COMMERCIALCODE
+# businessChecking: ALL
+# businessSavings: ALL
+
+# businessLoan: ALL
+# businessCreditCard: ALL
