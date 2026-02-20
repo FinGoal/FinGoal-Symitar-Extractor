@@ -4,19 +4,60 @@ Author's note: Screenshots will need to be acquired from a suitable client. Desc
 1. Unzip the contents of the file provided by FinGoal.
 
 2. Navigate to PC Transfer, this is in Navigate -> Information Technology -> PC Transfer.
+
 {{ Provide screenshot of the top menu bar here, open and highlighting the PC Transfer option }}
 
-3. Select the "Text Mode" button above the left-side panel.
+3. Select the `Text Mode` button above the left-side panel.
+
 {{ Provide a screenshot of the radio buttons, with the Text Mode option selected }}
 
-4. On the left panel, double click to navigate to the location of the extracted FinGoal folder, and then into the "PowerOn" folder.
-{{ Provide a screenshot of the left panel, within the FinGoal folder, selected on the "PowerOn" folder }}
+5. On the left panel, double click to navigate to the location of the extracted FinGoal folder, and then into the `PowerOn` folder.
 
-5. Drag and drop the contents of the left-side panel into the "Repgen Specs" folder on the right-side panel.
-6. Select the "../" option on the left-side panel to move back to the FinGoal folder.
+{{ Provide a screenshot of the left panel, within the FinGoal folder, selected on the `PowerOn` folder }}
+
+6. Drag and drop the contents of the left-side panel into the `Repgen Specs` folder on the right-side panel.
+7. Select the `../` option on the left-side panel to move back to the FinGoal folder.
 
 If you are updating, you may skip the following steps.
 
-7. Open the "Letter" folder on the left-side panel.
-8. Move the "FG.TYPES" file into the "Letter Files" folder on the right-side panel.
+7. Open the `Letter` folder on the left-side panel.
+9. Move the `FG.TYPES` file into the `Letter Files` folder on the right-side panel.
 
+
+
+# Configuration
+All configuration is done from the `FG.TYPES` file, which also contains some internal explainations as well.
+
+1. Navigate to Letter File Control, this is in Navigate -> Information Technology -> Letter File Control.
+
+{{ Screenshot like #Installation/.2 - note, double check the location, it may be under Management }}
+
+2. Click the `Open File` icon on the top right.
+
+{{ Screenshot of the button, with cursor hovering to highlight it, including at least some of the screen title }}
+
+3. Select in the `File Name` dialog and type, all caps, `FG.TYPES`
+
+4. Ensure you set the typeLength field to the correct number of digits in your Share and Loan types.
+
+If all Share/Loan types are between 0-99, you may leave the default number, 2.
+
+If all Share/Loan types are between 0-9999, you **must** change the 2 to 4. Otherwise, the extract will not retrieve your Shares & Loans with types above 99.
+
+The following is optional, unless there are problems automatically categorizing your type information. It is recommended to leave the defaults if they work for your institution, as this will allow the program to react automatically to changes in your share types without manual intervention.
+
+Follow the documentation in the letter file, but note that all lines starting with a # (pound/hashtag) symbol will be ignored. The PowerOn will try to automatically categorize your Shares and Loans, and what it uses to do so is explained in the letter file. 
+
+If you want to customize what information is included, or how they are categorized, remove the single # symbols from the start of the lines - DO NOT REMOVE ANY ## SYMBOLS, these are documentation lines in the configuration file. The single # symbol lines are pre-filled with the default options for each line. It is not necessary to set every option away from the defaults, the program will take customized lines at a higher priority than the default settings, but default settings will still continue to work for categories not manually set. 
+
+Share and Loans in this configuration file are in a standard list format used in Parameter manager, with numbers seperated by commas, dashes to indicate ranges of numbers, and ALL to include all type numbers in that category (used to automatically place types, does not force all types into the given category,) and NONE to effectively disable a category. For example 
+
+To categorize Share types 05, 06, 07, and 10 as the 'checking' category, you may use the following
+```
+checking: 5-7,10 
+```
+
+To categorize NO Loan types in the 'businessLoan' category, you may use the following format
+```
+businessLoan: NONE
+```
