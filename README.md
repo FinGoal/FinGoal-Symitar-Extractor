@@ -44,7 +44,7 @@ If all Share/Loan types are between 0-99, you may leave the default number, 2.
 
 If all Share/Loan types are between 0-9999, you **must** change the 2 to 4. Otherwise, the extract will not retrieve your Shares & Loans with types above 99.
 
-The following is optional, unless there are problems automatically categorizing your type information. It is recommended to leave the defaults if they work for your institution, as this will allow the program to react automatically to changes in your share types without manual intervention.
+***The following paragraphs are for optional configuration, unless there are problems automatically categorizing your type information.*** It is recommended to leave the defaults if they work for your institution, as this will allow the program to react automatically to changes in your share types without manual intervention.
 
 Follow the documentation in the letter file, but note that all lines starting with a # (pound/hashtag) symbol will be ignored. The PowerOn will try to automatically categorize your Shares and Loans, and what it uses to do so is explained in the letter file. 
 
