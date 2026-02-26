@@ -32,7 +32,7 @@ All configuration is done from the `FG.TYPES` file, which also contains some int
 
 {{ Screenshot like #Installation/.2 - note, double check the location, it may be under Management }}
 
-2. Click the `Open File` icon on the top right.
+2. Click the `Open File` icon on the top left.
 
 {{ Screenshot of the button, with cursor hovering to highlight it, including at least some of the screen title }}
 
@@ -61,3 +61,26 @@ To categorize NO Loan types in the 'businessLoan' category, you may use the foll
 ```
 businessLoan: NONE
 ```
+
+# Rerunning initial load
+Resetting the program to pull a new initial data load is very simple. Most likely you'll want to do this only if FinGoal requests you to do so. 
+
+1. Navigate to Letter File Control, this is in Navigate -> Information Technology -> Letter File Control.
+
+{{ Screenshot like #Installation/.2 - note, double check the location, it may be under Management }}
+
+2. Click the `Delete File` icon on the top left.
+
+{{ Screenshot of the button, with cursor hovering to highlight it, including at least some of the screen title }}
+
+3. Select in the `File Name` dialog and type, all caps, `FG.LAST`
+
+4. Select `Yes` to confirm deletion of the file.
+
+# Program Output
+This program primarily outputs into letter files. 
+
+- `FG.TYPES` - The configuration file to categorize share and loan types.
+- `FG.LAST` - Details about the last run of the file. Just contains the date and sequence number of the last transaction it saw. This prevents duplicates or missed data. If desirable, you can include to a given date by opening the file, changing the date as desired, and setting the sequence number to 0.
+- `FG.OUT` - The extract data for FinGoal.
+- `FG.ERROR` - Error log for the program. If there is an issue, this is to will help troubleshoot.
