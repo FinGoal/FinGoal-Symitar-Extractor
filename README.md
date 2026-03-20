@@ -65,7 +65,7 @@ businessLoan: NONE
 ```
 
 # Running the Extract
-The PowerOn script is named `FINGOAL.EXTRACT`. It can be run manually through Report Generation, or scheduled through your institution's batch processing workflow.
+The PowerOn script is named `FINGOAL.EXTRACT`. It can be run manually through Batch Control, or scheduled through your institution's batch processing workflow.
 
 On its first run, the extract will pull up to 2 years of historical transaction data. Subsequent runs are incremental — only transactions since the last run will be included, based on the date and sequence number stored in the `FG.LAST` file.
 
