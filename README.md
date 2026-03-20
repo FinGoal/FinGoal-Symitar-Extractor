@@ -1,40 +1,36 @@
-Author's note: Screenshots will need to be acquired from a suitable client. Descriptions of the screens that should be placed are provided in their stead. Comments at time of writing are in {{ double brackets }} for clarity.
-
 # Installation Steps
 1. Unzip the contents of the file provided by FinGoal.
 
 2. Navigate to PC Transfer, this is in Navigate -> Information Technology -> PC Transfer.
 
-{{ Provide screenshot of the top menu bar here, open and highlighting the PC Transfer option }}
+[Screenshot: Top menu bar with PC Transfer option highlighted]
 
 3. Select the `Text Mode` button above the left-side panel.
 
-{{ Provide a screenshot of the radio buttons, with the Text Mode option selected }}
+[Screenshot: Radio buttons with Text Mode selected]
 
-5. On the left panel, double click to navigate to the location of the extracted FinGoal folder, and then into the `PowerOn` folder.
+4. On the left panel, double click to navigate to the location of the extracted FinGoal folder, and then into the `PowerOn` folder.
 
-{{ Provide a screenshot of the left panel, within the FinGoal folder, selected on the `PowerOn` folder }}
+[Screenshot: Left panel within the FinGoal folder, showing the PowerOn folder]
 
-6. Drag and drop the contents of the left-side panel into the `Repgen Specs` folder on the right-side panel.
-7. Select the `../` option on the left-side panel to move back to the FinGoal folder.
+5. Drag and drop the contents of the left-side panel into the `Repgen Specs` folder on the right-side panel.
+6. Select the `../` option on the left-side panel to move back to the FinGoal folder.
 
 If you are updating, you may skip the following steps.
 
 7. Open the `Letter` folder on the left-side panel.
-9. Move the `FG.TYPES` file into the `Letter Files` folder on the right-side panel.
-
-
+8. Move the `FG.TYPES` file into the `Letter Files` folder on the right-side panel.
 
 # Configuration
-All configuration is done from the `FG.TYPES` file, which also contains some internal explainations as well.
+All configuration is done from the `FG.TYPES` file, which also contains some internal explanations as well.
 
 1. Navigate to Letter File Control, this is in Navigate -> Information Technology -> Letter File Control.
 
-{{ Screenshot like #Installation/.2 - note, double check the location, it may be under Management }}
+[Screenshot: Top menu bar with Letter File Control option highlighted]
 
 2. Click the `Open File` icon on the top left.
 
-{{ Screenshot of the button, with cursor hovering to highlight it, including at least some of the screen title }}
+[Screenshot: Open File button highlighted]
 
 3. Select in the `File Name` dialog and type, all caps, `FG.TYPES`
 
@@ -50,7 +46,13 @@ Follow the documentation in the letter file, but note that all lines starting wi
 
 If you want to customize what information is included, or how they are categorized, remove the single # symbols from the start of the lines - DO NOT REMOVE ANY ## SYMBOLS, these are documentation lines in the configuration file. The single # symbol lines are pre-filled with the default options for each line. It is not necessary to set every option away from the defaults, the program will take customized lines at a higher priority than the default settings, but default settings will still continue to work for categories not manually set. 
 
-Share and Loans in this configuration file are in a standard list format used in Parameter manager, with numbers seperated by commas, dashes to indicate ranges of numbers, and ALL to include all type numbers in that category (used to automatically place types, does not force all types into the given category,) and NONE to effectively disable a category. For example 
+The available categories are:
+- `checking` / `savings` — If not defined, uses `SHARE:SHARECODE` to determine automatically.
+- `creditCard` / `loan` — If not defined, uses `LOAN:LOANCODE` to determine automatically.
+- `investments` — Can **only** be set manually. Investment types are never auto-categorized.
+- `businessChecking` / `businessSavings` / `businessCreditCard` / `businessLoan` — Business categories are determined by `ACCOUNT:COMMERCIALCODE`. If the account is commercial and a type overlaps with a personal and business category, the business category takes priority.
+
+Share and Loans in this configuration file are in a standard list format used in Parameter manager, with numbers separated by commas, dashes to indicate ranges of numbers, and ALL to include all type numbers in that category (used to automatically place types, does not force all types into the given category,) and NONE to effectively disable a category. For example 
 
 To categorize Share types 05, 06, 07, and 10 as the 'checking' category, you may use the following
 ```
@@ -62,16 +64,21 @@ To categorize NO Loan types in the 'businessLoan' category, you may use the foll
 businessLoan: NONE
 ```
 
-# Rerunning initial load
+# Running the Extract
+The PowerOn script is named `FINGOAL.EXTRACT`. It can be run manually through Report Generation, or scheduled through your institution's batch processing workflow.
+
+On its first run, the extract will pull up to 2 years of historical transaction data. Subsequent runs are incremental — only transactions since the last run will be included, based on the date and sequence number stored in the `FG.LAST` file.
+
+# Rerunning Initial Load
 Resetting the program to pull a new initial data load is very simple. Most likely you'll want to do this only if FinGoal requests you to do so. 
 
 1. Navigate to Letter File Control, this is in Navigate -> Information Technology -> Letter File Control.
 
-{{ Screenshot like #Installation/.2 - note, double check the location, it may be under Management }}
+[Screenshot: Top menu bar with Letter File Control option highlighted]
 
 2. Click the `Delete File` icon on the top left.
 
-{{ Screenshot of the button, with cursor hovering to highlight it, including at least some of the screen title }}
+[Screenshot: Delete File button highlighted]
 
 3. Select in the `File Name` dialog and type, all caps, `FG.LAST`
 
@@ -81,6 +88,6 @@ Resetting the program to pull a new initial data load is very simple. Most likel
 This program primarily outputs into letter files. 
 
 - `FG.TYPES` - The configuration file to categorize share and loan types.
-- `FG.LAST` - Details about the last run of the file. Just contains the date and sequence number of the last transaction it saw. This prevents duplicates or missed data. If desirable, you can include to a given date by opening the file, changing the date as desired, and setting the sequence number to 0.
+- `FG.LAST` - Details about the last run of the file. Contains the date and sequence number of the last transaction it saw. This prevents duplicates or missed data. If desired, you can reset to a given date by opening the file, changing the date, and setting the sequence number to 0.
 - `FG.OUT` - The extract data for FinGoal.
-- `FG.ERROR` - Error log for the program. If there is an issue, this is to will help troubleshoot.
+- `FG.ERROR` - Error log for the program. If there is an issue, this will help troubleshoot.
