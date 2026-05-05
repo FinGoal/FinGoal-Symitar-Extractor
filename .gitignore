@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+._*
+
+# Editor state
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Symitar runtime artifacts (these are generated on the core, not locally)
+# FG.OUT
+# FG.LAST
+# FG.ERROR
