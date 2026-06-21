@@ -1,0 +1,269 @@
+# Jack Henry Symitar PowerOn — Agent Instructions
+
+You are working in a repository that contains Jack Henry Symitar PowerOn scripts. PowerOn is a highly proprietary, domain-specific language used exclusively inside credit union core banking systems. There is very little public documentation. When reading or modifying code in this repository, strictly adhere to the following rules to avoid hallucinating standard programming language constructs.
+
+---
+
+## 1. Program Structure (Mandatory Order)
+
+A PowerOn program is divided into **ordered sections**. Code placed in the wrong section will fail to compile. The sections must appear in this order:
+
+| Section | Purpose | Runs |
+|---|---|---|
+| `TARGET = ACCOUNT` | Declares the database record type to iterate over | Once (declaration) |
+| `DEFINE ... END` | All variable declarations and constants | Once (declaration) |
+| `SETUP ... END` | Initialization logic (file opens, enum setup) | Once at start |
+| `SELECT ... END` | Filter criteria — determines which accounts are processed | Once (filter) |
+| `PRINT TITLE = "..." ... END` | Main loop body — runs once per selected account | Per account |
+| `TOTAL ... END` | Finalization — runs once after all accounts are processed | Once at end |
+| `PROCEDURE ... END` | Subroutines — defined after TOTAL, called from anywhere above | On `CALL` |
+
+**Critical:** You CANNOT define a procedure inside `SETUP`, `PRINT`, or `TOTAL`. All `PROCEDURE` blocks go at the bottom of the file, after `TOTAL ... END`.
+
+---
+
+## 2. Syntax Fundamentals
+
+- **Comments:** Always wrapped in brackets: `[this is a comment]`. Do NOT use `//`, `/* */`, `--`, or `#`.
+  - Exception: `#` at the start of a line is a preprocessor directive (e.g., `#INCLUDE`).
+- **No semicolons:** Statements are NOT terminated with `;`. Each statement is on its own line or continues via indentation.
+- **Line continuation:** A long expression can span multiple lines. Indent the continuation line to signal it belongs to the previous statement.
+- **No curly braces:** Code blocks use `DO ... END`, never `{ }`.
+
+---
+
+## 3. Variable Declarations
+
+ALL variables MUST be declared in the `DEFINE` block at the top of the program. You cannot declare variables inline.
+
+```poweron
+DEFINE
+    MYVAR = NUMBER
+    MYSTR = CHARACTER(40)
+    MYDATE = DATE
+    MYAMT = MONEY
+    MYARR = NUMBER ARRAY(10)
+    MY2D = NUMBER ARRAY(5, 100)    [2D array]
+    MYCONST = 42                   [constant — no type keyword means it's a compile-time constant]
+END
+```
+
+### Types
+| Type | Description | Literal Examples |
+|---|---|---|
+| `NUMBER` | Integer | `0`, `42`, `-1` |
+| `CHARACTER` / `CHARACTER(N)` | String, optionally length-limited | `"hello"` |
+| `DATE` | Date value | `'01/15/2026'`, `'--/--/--'` (null date) |
+| `MONEY` | Currency value | `$0.00`, `$125.50` |
+
+**Critical — MONEY literals:** Always use the `$` prefix. Writing `0.00` instead of `$0.00` will cause a type mismatch or unexpected behavior.
+
+**Critical — Null date:** The empty/null date literal is `'--/--/--'`. This is how you check if a date field is unset (e.g., `ACCOUNT:CLOSEDATE = '--/--/--'` means the account is open).
+
+**Booleans:** PowerOn has no boolean type. Use `NUMBER` with constants `TRUE = 1` and `FALSE = 0`.
+
+---
+
+## 4. Control Flow
+
+### If/Else
+```poweron
+IF CONDITION THEN
+DO
+    [code]
+END
+ELSE IF OTHER_CONDITION THEN
+DO
+    [code]
+END
+ELSE
+DO
+    [code]
+END
+```
+
+Single-statement `THEN` does NOT require `DO ... END`:
+```poweron
+IF X = 1 THEN
+    Y = 2
+```
+
+### Loops
+```poweron
+[Standard for loop]
+FOR I = 1 TO 10
+DO
+    [code]
+END
+
+[Reverse for loop]
+FOR I = 10 TO 1 BY -1
+DO
+    [code]
+END
+
+[While loop]
+WHILE CONDITION
+DO
+    [code]
+END
+```
+
+### Record Traversal (FOR EACH)
+```poweron
+FOR EACH SHARE WITH SHARE:CLOSEDATE = '--/--/--'
+DO
+    [process each share sub-record under the current account]
+END
+
+FOR EACH SHARE TRANSACTION WITH SHARE TRANSACTION:VOIDCODE = 0
+DO
+    WHILELIMIT = 10000000   [MUST set inside the loop to raise iteration cap]
+    [process transaction]
+END
+```
+
+**Critical — `WHILELIMIT`:** The default iteration limit for `FOR EACH` loops is low. You MUST set `WHILELIMIT = 10000000` (or similar large number) inside the loop body when iterating transaction records, or the loop will silently stop early.
+
+### Break/Continue
+There is NO `break` or `continue`. To exit a loop early, manipulate the loop variable (e.g., `I = MAX_VALUE`) or use a flag variable.
+
+---
+
+## 5. Subroutines (Procedures)
+
+Procedures do NOT take parameters and do NOT return values. All state is global.
+
+```poweron
+PROCEDURE DOSOMETHING
+    [read and mutate global variables]
+END
+```
+
+- **Invocation:** `CALL DOSOMETHING`
+- **No return:** There is no `return` keyword. To "return" data, write to a global variable before the procedure ends. To exit early, nest remaining code inside `IF` guards.
+- **Location:** All procedures MUST be defined after `TOTAL ... END`, at the bottom of the file.
+
+---
+
+## 6. Built-in Functions & Keywords
+
+### String Manipulation
+| Function | Description | Example |
+|---|---|---|
+| `SEGMENT(str, start, end)` | Substring (1-indexed, inclusive) | `SEGMENT("HELLO", 2, 4)` → `"ELL"` |
+| `LENGTH(str)` | String length | `LENGTH("HI")` → `2` |
+| `CHARACTERSEARCH(str, substr)` | Find position of substr (0 = not found) | `CHARACTERSEARCH("ABC", "B")` → `2` |
+| `LOWERCASE(str)` | Convert to lowercase | `LOWERCASE("HI")` → `"hi"` |
+| `REPEATCHR(char, count)` | Repeat a character N times | `REPEATCHR("9", 4)` → `"9999"` |
+
+### Numeric / Conversion
+| Function | Description | Example |
+|---|---|---|
+| `VALUE(str)` | Convert string to number | `VALUE("42")` → `42` |
+| `ABS(num)` | Absolute value | `ABS(-5)` → `5` |
+| `FORMAT(mask, value)` | Format number/date using a mask | `FORMAT("99", 5)` → `"05"` |
+
+### Date Functions
+| Function | Description |
+|---|---|
+| `SYSTEMDATE` | Today's date |
+| `FULLYEAR(date)` | 4-digit year |
+| `MONTH(date)` | Month (1-12) |
+| `DAY(date)` | Day of month |
+| `DATE(month, day, year)` | Construct a date from parts |
+| `DATEOFFSET(date, months, day)` | Offset a date by N months, set to specific day |
+
+### Special Functions
+| Function | Description | Example |
+|---|---|---|
+| `CTRLCHR(n)` | ASCII character by decimal code | `CTRLCHR(34)` → `"` (double quote) |
+| `CTRLCHR(10)` | Newline character | |
+
+### File I/O
+| Function | Description |
+|---|---|
+| `FILEOPEN("LETTER", name, mode, handleVar, errorVar)` | Open a letter file. Mode is `"READ"` or `"WRITE"`. |
+| `FILEREADLINE(handle, lineVar, errorVar)` | Read one line. Sets errorVar to `"EOF"` at end. |
+| `FILEWRITE(handle, content, errorVar)` | Write content WITHOUT a trailing newline. |
+| `FILEWRITELINE(handle, content, errorVar)` | Write content WITH a trailing newline. |
+| `FILECLOSE(handle, errorVar)` | Close the file. |
+| `FILEDELETE("LETTER", name, errorVar)` | Delete a letter file. |
+
+**Critical — `FILEWRITE` vs `FILEWRITELINE`:** `FILEWRITE` does NOT append a newline. `FILEWRITELINE` does. Mixing them up will corrupt CSV output. In this codebase, `FILEWRITE` is used to build up a single CSV line field by field, and `FILEWRITELINE` is used only to terminate a row.
+
+### Print / Output Keywords
+| Keyword | Description |
+|---|---|
+| `PRINT expr` | Print to the batch output console |
+| `NEWLINE` | Add a newline after a `PRINT` statement |
+| `SUPPRESSNEWLINE` | Explicitly suppress output — used as a no-op in branch structures |
+| `TERMINATE` | Immediately halt program execution (like `exit()`) |
+
+---
+
+## 7. Operators
+
+| Operator | Meaning |
+|---|---|
+| `=` | Assignment AND equality test (context-dependent) |
+| `<>` | Not equal |
+| `<`, `>`, `<=`, `>=` | Comparison |
+| `AND`, `OR`, `NOT` | Logical operators |
+| `+` | Addition / string concatenation |
+| `-`, `*`, `/` | Arithmetic |
+
+---
+
+## 8. Database Field Access
+
+Database fields are accessed with `RECORD:FIELDNAME` syntax:
+```poweron
+ACCOUNT:NUMBER          [the member's account number]
+ACCOUNT:CLOSEDATE       [close date — '--/--/--' means open]
+ACCOUNT:COMMERCIALCODE  [0 = personal, >0 = business]
+SHARE:ID                [share suffix]
+SHARE:TYPE              [share type number]
+SHARE:SHARECODE         [0 = savings, 1 = draft/checking]
+SHARE:CLOSEDATE
+LOAN:ID
+LOAN:TYPE
+LOAN:LOANCODE           [3 = credit card]
+LOAN:CLOSEDATE
+SHARE TRANSACTION:POSTDATE
+SHARE TRANSACTION:BALANCECHANGE
+SHARE TRANSACTION:SEQUENCENUMBER
+SHARE TRANSACTION:DESCRIPTION
+SHARE TRANSACTION:COMMENT
+SHARE TRANSACTION:COMMENTCODE
+SHARE TRANSACTION:REGECODE
+SHARE TRANSACTION:VOIDCODE
+LOAN TRANSACTION:POSTDATE
+LOAN TRANSACTION:BALANCECHANGE
+[... same fields as SHARE TRANSACTION]
+```
+
+---
+
+## 9. External Includes
+
+You may see:
+```poweron
+#INCLUDE "RB.LISTEXPAND.DEF"
+#INCLUDE "RB.LISTEXPAND.PRO"
+```
+
+These are **standard Symitar library files** provided by Jack Henry on every core system. They are NOT in this repository. Do NOT attempt to find, read, create, or modify them. They provide variables (prefixed `LE`) and procedures (`LISTEXPANDBEGIN`, `LISTEXPAND`) for parsing range-list strings like `"1-5,10,20-30"`.
+
+---
+
+## 10. Common Pitfalls for AI Agents
+
+1. **Don't add variables outside `DEFINE`** — Every variable must be declared in the `DEFINE ... END` block.
+2. **Don't use `$` for strings** — `$` is for `MONEY` literals only.
+3. **Don't use `return`** — There is no return statement. Mutate globals instead.
+4. **Don't forget `DO ... END`** around multi-line blocks — Single-line `THEN` clauses don't need them, but multi-line ones do.
+5. **Don't use `0.00` for money** — Always use `$0.00`.
+6. **Don't put procedures inside sections** — Procedures go after `TOTAL ... END`.
+7. **Settlement is inverted for Loans vs Shares** — See `DEVELOPMENT.md` for details.
+8. **Don't assume field quoting in CSV** — The `OUTPUTCSVFIELD` procedure only quotes fields containing commas, quotes, or newlines.
